@@ -11,6 +11,9 @@ keywords = ["http", "hooks", "server", "wasm"]
 publish = true
 rust-version = "1.85.0"
 
+[package.metadata.cargo-machete]
+ignored = ["tokio", "wasmtime"]
+
 [features]
 default = ["runtime-tokio"]
 runtime-tokio = ["dep:tokio"]
@@ -21,16 +24,17 @@ serde = { version = "1.0.230", features = ["derive", "rc"] }
 tokio = { version = "1.54.1", features = ["fs"], optional = true }
 typetag = "0.2.22"
 vetis = { path = "../vetis/vetis" }
+wasmtime = "51.0.1"
 
 [dev-dependencies]
 caramelo = "0.1.6"
 compact_str = { version = "0.10.0", features = ["serde", "smallvec"] }
 deboa = { version = "0.1.8" }
 deboa-tokio = { version = "0.2.0", default-features = false, features = [
-    "http2",
-    "rust-tls",
-    "default-rustls-provider",
-    "default-rustls-verifier",
+  "http2",
+  "rust-tls",
+  "default-rustls-provider",
+  "default-rustls-verifier",
 ] }
 deboa-ws = { version = "0.2.0" }
 serde_yaml_ng = "0.10.0"
