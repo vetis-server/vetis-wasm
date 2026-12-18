@@ -1,66 +1,34 @@
-# vetis-ws
+# vetis-wasm
 
-[![Crates.io downloads](https://img.shields.io/crates/d/vetis-ws)](https://crates.io/crates/vetis-ws) [![crates.io](https://img.shields.io/crates/v/vetis-ws?style=flat-square)](https://crates.io/crates/vetis-ws) [![Build Status](https://github.com/vetis-server/vetis-ws/actions/workflows/rust.yml/badge.svg?event=push)](https://github.com/vetis-server/vetis-ws/actions/workflows/rust.yml) ![Crates.io MSRV](https://img.shields.io/crates/msrv/vetis-ws) [![Documentation](https://docs.rs/vetis-ws/badge.svg)](https://docs.rs/vetis-ws/latest/vetis-ws) [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/vetis-server/vetis-ws/blob/main/LICENSE.md)  [![codecov](https://codecov.io/gh/vetis-server/vetis-ws/graph/badge.svg?token=T0HSBAPVSI)](https://codecov.io/gh/vetis-server/vetis-ws)
+[![Crates.io downloads](https://img.shields.io/crates/d/vetis-wasm)](https://crates.io/crates/vetis-wasm) [![crates.io](https://img.shields.io/crates/v/vetis-wasm?style=flat-square)](https://crates.io/crates/vetis-wasm) [![Build Status](https://github.com/vetis-server/vetis-wasm/actions/workflows/rust.yml/badge.svg?event=push)](https://github.com/vetis-server/vetis-wasm/actions/workflows/rust.yml)
 
-vetis-ws adds websockets support to your vetis server!
+`vetis-wasm` runs WASI 0.3 command components as Vetis content hooks. Each matching request is sent to the component as JSON on its WASI stdin stream; the component writes one JSON response to stdout.
 
-## Features
-
-- Protocol version 13
-- WAMP (planned)
-- STOMP (planned)
-- MQTT (planned)
-
-## Installation
-
-Add this to your `Cargo.toml`:
-
-```toml
-[dependencies]
-vetis-ws = "0.1.0"
-```
-
-## Using API
+## Hook configuration
 
 ```rust,ignore
-WebSocketHook::builder()
-  .matcher(PathMatcher::new(
-      PathMatcherConfig::builder()
-          .add_path("/ws*")
-          .build()?,
-  ))
-  .sub_proto(WebSocketProto::default())
-  .factory(ChatClientFactory::default())
+WasmHookConfig::builder()
+  .module("examples/wasm-client/target/wasm32-wasip3/debug/wasm-client.wasm")
   .build()?;
 ```
 
-## vetis.yaml
+The component receives a JSON object containing Vetis request metadata (`method`, `uri`, `path`, `query`, `scheme`, `host`, `version`, `headers`, and optional client/root information). Its stdout must contain a JSON object with `status` and optional `headers` and `body`, for example:
 
-There's no plans to provide this kind of configuration method.
+```json
+{"status":200,"headers":{"content-type":"text/plain; charset=utf-8"},"body":"Hello from WASI 0.3"}
+```
 
-### Configuration Options
+The host runs the component's `wasi:cli/run` export with WASI 0.3 stream imports. Filesystem and socket access are not granted by default. Component stdout is capped at 1 MiB.
 
-- **matcher**: If set, this hook will be only called if request meet the criteria defined by him, otherwise, all requests will call this hook (optional)
-- **subproto**: Specify which subproto to use, defaults to websocket default subprotocol
-- **factory**: Allow provide websocket client factory type which implements WebsocketClientFactory trait
+Wasmtime's WASI 0.3 implementation is experimental and may change.
 
-### Runtime Features
+## Example client
 
-Choose the appropriate runtime feature for your project:
+Build the example component with a Rust toolchain that supports the `wasm32-wasip3` target, then configure the hook with its `.wasm` output:
 
-- `runtime-tokio` (default): Use with Tokio runtime
+```sh
+rustup target add wasm32-wasip3
+cargo build --manifest-path examples/wasm-client/Cargo.toml --target wasm32-wasip3
+```
 
-## License
-
-Licensed under either of
-
-- Apache License, Version 2.0
-  (LICENSE-APACHE or <https://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license
-  (LICENSE-MIT or <https://opensource.org/licenses/MIT>)
-
-at your option.
-
-## Author
-
-Rogerio Pereira Araujo <rogerio.araujo@gmail.com>
+The client uses standard input/output, which the WASI 0.3 command world exposes as asynchronous streams.
