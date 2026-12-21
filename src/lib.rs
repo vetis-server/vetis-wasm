@@ -18,15 +18,11 @@ mod tests;
 /// Builder for creating `HookConfigBuilder` instances.
 pub struct HookConfigBuilder {
     matcher: Option<Box<dyn MatcherConfig>>,
-    target: Str,
+    module: Str,
 }
 
 impl HookConfigBuilder {
     /// Allow set a matcher
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn matcher<M>(mut self, matcher: M) -> Self
     where
         M: MatcherConfig + Send + Sync + 'static,
@@ -35,30 +31,24 @@ impl HookConfigBuilder {
         self
     }
 
-    /// Allow set the target of the proxy path.
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
-    pub fn target(mut self, target: &str) -> Self {
-        self.target = target.into();
+    /// Allow set the module of the proxy path.
+    pub fn module(mut self, module: &str) -> Self {
+        self.module = module.into();
         self
     }
 
     /// Build the `WasmHookConfig` with the configured settings.
-    ///
-    /// # Returns
-    ///
-    /// * `VetisResult<WasmHookConfig>` - The `WasmHookConfig` with the configured settings.
     pub fn build(self) -> VetisResult<WasmHookConfig> {
-        if self
-            .target
-            .is_empty()
-        {
-            return Err(VetisError::config(ConfigError::hook("Target cannot be empty")));
+        if self.module.is_empty() {
+            return Err(VetisError::config(ConfigError::hook(
+                "Module cannot be empty",
+            )));
         }
 
-        Ok(WasmHookConfig { matcher: self.matcher, target: self.target })
+        Ok(WasmHookConfig {
+            matcher: self.matcher,
+            module: self.module,
+        })
     }
 }
 
@@ -66,14 +56,13 @@ impl HookConfigBuilder {
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct WasmHookConfig {
     matcher: Option<Box<dyn MatcherConfig>>,
-    target: Str,
+    module: Str,
 }
 
-#[typetag::serde(name = "dns")]
+#[typetag::serde(name = "wasm")]
 impl vetis::hook::HookConfig for WasmHookConfig {
     fn matcher(&self) -> Option<&dyn MatcherConfig> {
-        self.matcher
-            .as_deref()
+        self.matcher.as_deref()
     }
 
     fn boxed_clone(&self) -> Box<dyn vetis::hook::HookConfig> {
@@ -87,20 +76,15 @@ impl vetis::hook::HookConfig for WasmHookConfig {
 
 impl WasmHookConfig {
     /// Creates a new `WasmHookConfigBuilder` with default settings.
-    ///
-    /// # Returns
-    ///
-    /// * `WasmHookConfigBuilder` - The builder.
     pub fn builder() -> HookConfigBuilder {
-        HookConfigBuilder { matcher: None, target: "http://localhost:8080".into() }
+        HookConfigBuilder {
+            matcher: None,
+            module: "module.wasm".into(),
+        }
     }
 
-    /// Returns the target of the proxy path.
-    ///
-    /// # Returns
-    ///
-    /// * `&str` - The target of the proxy path.
-    pub fn target(&self) -> &str {
-        &self.target
+    /// Returns the module of the proxy path.
+    pub fn module(&self) -> &str {
+        &self.module
     }
 }

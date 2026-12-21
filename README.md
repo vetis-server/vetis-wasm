@@ -1,15 +1,8 @@
-# vetis-ws
+# vetis-wasm
 
-[![Crates.io downloads](https://img.shields.io/crates/d/vetis-ws)](https://crates.io/crates/vetis-ws) [![crates.io](https://img.shields.io/crates/v/vetis-ws?style=flat-square)](https://crates.io/crates/vetis-ws) [![Build Status](https://github.com/vetis-server/vetis-ws/actions/workflows/rust.yml/badge.svg?event=push)](https://github.com/vetis-server/vetis-ws/actions/workflows/rust.yml) ![Crates.io MSRV](https://img.shields.io/crates/msrv/vetis-ws) [![Documentation](https://docs.rs/vetis-ws/badge.svg)](https://docs.rs/vetis-ws/latest/vetis-ws) [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/vetis-server/vetis-ws/blob/main/LICENSE.md)  [![codecov](https://codecov.io/gh/vetis-server/vetis-ws/graph/badge.svg?token=T0HSBAPVSI)](https://codecov.io/gh/vetis-server/vetis-ws)
+[![Crates.io downloads](https://img.shields.io/crates/d/vetis-wasm)](https://crates.io/crates/vetis-wasm) [![crates.io](https://img.shields.io/crates/v/vetis-wasm?style=flat-square)](https://crates.io/crates/vetis-wasm) [![Build Status](https://github.com/vetis-server/vetis-wasm/actions/workflows/rust.yml/badge.svg?event=push)](https://github.com/vetis-server/vetis-wasm/actions/workflows/rust.yml) ![Crates.io MSRV](https://img.shields.io/crates/msrv/vetis-wasm) [![Documentation](https://docs.rs/vetis-wasm/badge.svg)](https://docs.rs/vetis-wasm/latest/vetis-wasm) [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/vetis-server/vetis-wasm/blob/main/LICENSE.md)  [![codecov](https://codecov.io/gh/vetis-server/vetis-wasm/graph/badge.svg?token=T0HSBAPVSI)](https://codecov.io/gh/vetis-server/vetis-wasm)
 
-vetis-ws adds websockets support to your vetis server!
-
-## Features
-
-- Protocol version 13
-- WAMP (planned)
-- STOMP (planned)
-- MQTT (planned)
+vetis-wasm adds webassembly support to your vetis server!
 
 ## Installation
 
@@ -17,7 +10,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-vetis-ws = "0.1.0"
+vetis-wasm = "0.1.0"
 ```
 
 ## Using API
@@ -44,7 +37,7 @@ There's no plans to provide this kind of configuration method.
 - **subproto**: Specify which subproto to use, defaults to websocket default subprotocol
 - **factory**: Allow provide websocket client factory type which implements WebsocketClientFactory trait
 
-### Runtime Features
+### Feature Flags
 
 Choose the appropriate runtime feature for your project:
 

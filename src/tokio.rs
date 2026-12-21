@@ -2,13 +2,13 @@ use crate::WasmHookConfig;
 use cel::Context;
 use vetis::{
     Request, Response, VetisFutureResult,
-    hook::{Hook, HookConfig as _, HookPhase},
+    hook::{Hook, HookPhase},
     matcher::Matcher,
 };
 
 /// Proxy path
 pub struct WasmHook {
-    _config: WasmHookConfig,
+    config: WasmHookConfig,
     matcher: Option<Box<dyn Matcher>>,
 }
 
@@ -17,30 +17,43 @@ unsafe impl Sync for WasmHook {}
 
 impl WasmHook {
     /// Create a new dns hook with provided configuration
-    ///
-    /// # Arguments
-    ///
-    /// * `config` - The dns hook configuration
-    ///
-    /// # Returns
-    ///
-    /// * `WasmHook` - The dns hook
     pub fn new(config: WasmHookConfig) -> Self {
-        let matcher = config
-            .matcher()
-            .map(|matcher_config| matcher_config.boxed_matcher());
+        WasmHook {
+            matcher: None,
+            config,
+        }
+    }
 
-        WasmHook { matcher, _config: config }
+    /// Return reference to the hook configuration
+    pub fn config(&self) -> &WasmHookConfig {
+        &self.config
+    }
+
+    /// Return mutable reference to the hook configuration
+    pub fn config_mut(&mut self) -> &mut WasmHookConfig {
+        &mut self.config
     }
 }
 
 impl Hook for WasmHook {
     fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
-        Box::pin(async move { Ok(()) })
+        Box::pin(async move {
+            let matcher = self
+                .config
+                .matcher
+                .as_ref()
+                .map(|matcher_config| matcher_config.boxed_matcher());
+            self.matcher = matcher;
+            Ok(())
+        })
     }
 
     fn has_matches(&self, context: &Context) -> bool {
-        if let Some(matcher) = &self.matcher { matcher.is_match(context) } else { true }
+        if let Some(matcher) = &self.matcher {
+            matcher.is_match(context)
+        } else {
+            true
+        }
     }
 
     fn phase(&self) -> HookPhase {
@@ -48,8 +61,7 @@ impl Hook for WasmHook {
     }
 
     fn matcher_mut(&mut self) -> Option<&mut Box<dyn Matcher>> {
-        self.matcher
-            .as_mut()
+        self.matcher.as_mut()
     }
 
     fn handle<'a>(
