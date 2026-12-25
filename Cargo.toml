@@ -21,9 +21,9 @@ runtime-tokio = ["dep:tokio"]
 [dependencies]
 cel = "0.16.0"
 serde = { version = "1.0.230", features = ["derive", "rc"] }
-tokio = { version = "1.54.1", features = ["fs"], optional = true }
+tokio = { version = "1.55.0", features = ["fs"], optional = true }
 typetag = "0.2.22"
-vetis = { version = "0.1.8-dev.1" }
+vetis = { version = "0.1.8" }
 wasmtime = "51.0.2"
 
 [dev-dependencies]
@@ -38,5 +38,5 @@ deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
 ] }
 deboa-ws = { version = "0.2.1" }
 serde_yaml_ng = "0.10.0"
-tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
+tokio = { version = "1.55.0", default-features = false, features = ["macros"] }
 vetis-tokio = { version = "0.1.2-dev.1", features = ["rust-tls"] }
