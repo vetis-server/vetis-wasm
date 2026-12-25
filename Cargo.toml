@@ -24,7 +24,7 @@ serde = { version = "1.0.230", features = ["derive", "rc"] }
 tokio = { version = "1.55.0", features = ["fs"], optional = true }
 typetag = "0.2.22"
 vetis = { version = "0.1.8" }
-wasmtime = "51.0.2"
+wasmtime = "52.0.0"
 
 [dev-dependencies]
 caramelo = "0.1.7"
